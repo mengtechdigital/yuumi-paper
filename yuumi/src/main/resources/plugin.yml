@@ -1,0 +1,20 @@
+name: Yuumi
+version: ${project.version}
+main: com.yuumi.YuumiPlugin
+api-version: '1.21'
+description: Attach to another player as a tiny invulnerable floating companion (League of Legends Yuumi style).
+author: Meng Tech LLC
+
+commands:
+  yuumi:
+    description: Yuumi attach + ability commands.
+    usage: /yuumi <attach|detach|heal|zap|info|reload>
+    aliases: [yu]
+
+permissions:
+  yuumi.use:
+    description: Allows using yuumi attach commands.
+    default: true
+  yuumi.reload:
+    description: Allows reloading the yuumi config.
+    default: op

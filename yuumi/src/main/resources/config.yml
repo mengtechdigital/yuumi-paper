@@ -1,0 +1,102 @@
+# Yuumi config — League-of-Legends-style floating companion.
+
+# Max distance the host and rider may be apart for /yuumi attach to work.
+max-attach-distance: 8.0
+
+# How often the rider's position is recomputed and re-pushed to the host's
+# shoulder. 1 = smoothest, 2 = half the teleport churn. Don't go above ~4
+# or it looks laggy.
+tick-period-ticks: 1
+
+# Rider visual scale while attached. 0.0625..16. 0.45 = "petite".
+rider-scale: 0.45
+
+# Offset from host in host's local frame.
+offset:
+  right: 0.85
+  up: 1.15
+  forward: 0.0
+
+# Idle bob amplitude (blocks) and period (seconds). 0 disables.
+bob-amplitude: 0.06
+bob-period-seconds: 2.0
+
+# Auto-detach triggers.
+detach:
+  on-host-death: true
+  on-host-quit: true
+  on-rider-quit: true
+  on-dimension-change: true
+  max-stray-distance: 16.0
+
+# What the rider can and can't do while attached. Defaults are permissive
+# so the rider can interact with the world (open chests, mine, place
+# blocks, attack). Flip these to true to lock the rider into pure-support.
+rider:
+  invulnerable: true
+  cancel-attack: false
+  cancel-block-break: false
+  cancel-block-place: false
+  cancel-item-drop: true       # always used as Q (zap) binding
+  cancel-item-pickup: false
+
+# ----- Abilities ---------------------------------------------------------
+# Q (Prowling Projectile): bound to the DROP key (default Q — REQUIRES an
+# item in hand to fire). /yuumi zap is the always-works fallback. Targets
+# the nearest hostile mob within range; cone-degrees=360 means no aiming
+# requirement (just nearest), <360 requires the host to be facing it.
+zap:
+  enabled: true
+  damage: 4.0
+  range: 16.0
+  cone-degrees: 360
+  cooldown-seconds: 4
+  slow-duration-ticks: 40
+  slow-amplifier: 1
+  knockback-strength: 0.4
+
+# E (Zoomies): heals the host + brief speed buff. Bound to BOTH:
+#   - the inventory key (E) — pressing E while attached heals instead of
+#     opening your inventory
+#   - the swap-hand key (F) — same heal, different key
+heal:
+  enabled: true
+  amount: 5.0                # half-hearts (5 = 2.5 hearts)
+  cooldown-seconds: 6
+  speed-duration-ticks: 60   # 3 seconds
+  speed-amplifier: 1
+
+# Passive: every N seconds while attached, the host regenerates a sliver.
+# This is the Bop'n'Block analogue.
+passive:
+  enabled: true
+  heal-period-seconds: 4
+  heal-amount: 1.0           # half-hearts (1 = 0.5 hearts)
+
+messages:
+  prefix: "&d[Yuumi] &r"
+  no-permission: "&cYou don't have permission to do that."
+  player-only: "&cOnly players can run that."
+  player-not-found: "&cThat player isn't online."
+  cannot-attach-self: "&cYou can't attach to yourself."
+  too-far: "&cYou're too far from {target} to attach."
+  already-attached: "&cYou're already attached to someone."
+  target-busy: "&c{target} is already a host or already a rider."
+  attached-rider: |-
+    &aYou are now floating beside &d{host}&a.
+    &7Keybinds: &fE &7or &fF &7→ heal &7(holding item: &fQ&7 → zap)
+    &7Or use &f/yuumi heal&7, &f/yuumi zap&7, &f/yuumi detach&7.
+  attached-host: "&d{rider}&a is now attached to you. They can heal you (E/F) and zap your enemies."
+  detached-rider: "&7You floated away from &d{host}&7."
+  detached-host: "&7&d{rider}&7 floated away."
+  detached-self: "&7You sent your companion away."
+  not-attached: "&cYou aren't attached to anyone."
+  info-host: "&7You are hosting &d{rider}&7."
+  info-rider: "&7You are attached to &d{host}&7."
+  info-none: "&7You aren't attached to anyone."
+  reloaded: "&aYuumi config reloaded."
+  ability-on-cooldown: "&7That ability is on cooldown ({seconds}s)."
+  ability-disabled: "&7That ability is disabled."
+  zap-no-target: "&7No enemy in front of {host} to zap."
+  zap-hit: "&dZapped &c{target}&d!"
+  heal-cast: "&aHealed &d{host}&a."
