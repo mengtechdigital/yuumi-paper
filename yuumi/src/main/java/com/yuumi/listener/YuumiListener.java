@@ -4,6 +4,8 @@ import com.yuumi.YuumiConfig;
 import com.yuumi.command.YuumiCommand;
 import com.yuumi.manager.YuumiManager;
 import com.yuumi.util.Text;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -190,13 +192,19 @@ public final class YuumiListener implements Listener {
         // Left-clicking an entity doesn't fire PlayerInteractEvent, so we
         // convert the melee swing into a zap and cancel the damage.
         e.setCancelled(true);
-        command.reportAbility(p, manager.castZap(p), "zap");
+        LivingEntity target = (e.getEntity() instanceof LivingEntity le) ? le : null;
+        command.reportAbility(p, manager.castZap(p, target), "zap");
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onRiderDrop(PlayerDropItemEvent e) {
         Player p = e.getPlayer();
         if (!manager.isRider(p.getUniqueId())) return;
+        if (config.zapEnabled()) {
+            e.setCancelled(true);
+            command.reportAbility(p, manager.castZap(p), "zap");
+            return;
+        }
         if (config.cancelItemDrop()) {
             e.setCancelled(true);
             notifyBlocked(p);

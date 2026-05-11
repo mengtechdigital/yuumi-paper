@@ -12,13 +12,18 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Bee;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Hoglin;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.Monster;
+import org.bukkit.entity.PolarBear;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Snowman;
 import org.bukkit.entity.Tameable;
+import org.bukkit.entity.Wolf;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
@@ -217,6 +222,10 @@ public final class YuumiManager {
     // ---- Abilities ---------------------------------------------------------
 
     public AbilityResult castZap(Player rider) {
+        return castZap(rider, null);
+    }
+
+    public AbilityResult castZap(Player rider, LivingEntity preferredTarget) {
         if (!config.zapEnabled())            return AbilityResult.disabled();
         if (!isRider(rider.getUniqueId()))   return AbilityResult.notAttached();
 
@@ -229,7 +238,15 @@ public final class YuumiManager {
         Player host = Bukkit.getPlayer(hostOf(rider.getUniqueId()));
         if (host == null) return AbilityResult.notAttached();
 
-        LivingEntity target = findZapTarget(host);
+        double range = config.zapRange();
+        double rangeSq = range * range;
+        LivingEntity target = preferredTarget;
+        if (target == null || !target.isValid() || target.isDead()
+                || !(target instanceof Mob) || !isHostileTarget(target) || target == host
+                || !target.getWorld().equals(host.getWorld())
+                || target.getLocation().distanceSquared(host.getLocation()) > rangeSq) {
+            target = findZapTarget(host);
+        }
         if (target == null) return AbilityResult.noTarget();
 
         target.damage(config.zapDamage(), rider);
@@ -353,16 +370,20 @@ public final class YuumiManager {
     }
 
     /**
-     * Don't zap friends. `Animals` covers wolves/cats/cows/etc., and tamed
-     * Tameables stay excluded even if a future Bukkit refactor moves them
-     * out of `Animals`. Villagers, iron golems, and snow golems are server
-     * allies even though they are `Mob`.
+     * Don't zap friends. Monsters are fair game. A few hostile/neutral animals
+     * (Hoglin, PolarBear, untamed Wolf, angry Bee) are also allowed. Passive
+     * animals, villagers, golems, and snowmen are protected.
      */
     private static boolean isHostileTarget(Entity e) {
+        if (e instanceof Monster)            return true;
+        if (e instanceof Hoglin)             return true;
+        if (e instanceof PolarBear)          return true;
+        if (e instanceof Wolf w)             return !w.isTamed();
+        if (e instanceof Bee b)              return b.getAnger() > 0;
         if (e instanceof Animals)            return false;
         if (e instanceof AbstractVillager)   return false;
         if (e instanceof IronGolem)          return false;
-        if (e instanceof Snowman)          return false;
+        if (e instanceof Snowman)            return false;
         if (e instanceof Tameable t && t.isTamed()) return false;
         return true;
     }
